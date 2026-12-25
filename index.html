@@ -1,204 +1,86 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
+<head>
+<meta charset="UTF-8">
+<title>덩이 오목 · 五子棋</title>
+<meta name="claude:search" content="색연필로 그린 중국 산수 풍경에서 두는 중국어 학습 오목 게임입니다. HSK 4급 짝꿍어휘 구간을 고르고, 문제를 맞히면 돌이 놓입니다. 틀리면 씨앗이 심기고 다시 맞히면 돌로 자랍니다. 판다와 두거나 둘이서 둘 수 있는 omok, gomoku, 五子棋 게임입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+<meta name="theme-color" content="#7fc0e0">
+<meta property="og:title" content="덩이 오목 · 五子棋">
+<meta property="og:description" content="HSK 4급 짝꿍어휘를 듣고 고르고, 다섯 마디를 이으면 이겨요. 중국어로 두는 오목.">
+<script>
+/* 안드로이드 카카오톡·네이버 등에서 열면 크롬으로 */
+(function(){var u=navigator.userAgent.toLowerCase();
+if(window.top===window.self&&/android/.test(u)&&/kakaotalk|naver|instagram|fb_iab|fbav|line|daum/.test(u))
+location.href='intent://'+location.href.replace(/^https?:\/\//i,'')+'#Intent;scheme=https;package=com.android.chrome;end;';})();
+</script>
+<!-- 진담 공용 중국어 음성. 준비된 소리가 없으면 기기의 중국어 목소리로 읽음 -->
+<script async src="https://jindam1799.github.io/JINDAM_CHINESE_JINAH/voice/jindam-voice.js"></script>
+<link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
 
-    <!-- 💡 iOS/iPadOS 파란색 글씨 변환(전화번호, 날짜 등 자동 링크 인식) 방지 -->
-    <meta
-      name="format-detection"
-      content="telephone=no, date=no, email=no, address=no"
-    />
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12.500 19V5L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M16 9q2 3 0 6M18.800 6.500q4 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M6 10v9.500h12V10" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><path d="M8 8.500q.5-4 4.200-4t3.800 3.600q0 2.400-2.400 3.600-1.600 1-1.600 3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="12" cy="19" r="1.700" fill="currentColor"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v11.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><ellipse cx="6.500" cy="18" rx="3" ry="2.400" fill="currentColor"/><ellipse cx="16.500" cy="15.700" rx="3" ry="2.400" fill="currentColor"/></symbol>
+</svg>
 
-    <title>진담오목 - 진심을 담은 진담중국어</title>
-
-    <!-- 안드로이드 크롬 강제 실행 스크립트 -->
-    <script>
-      (function () {
-        var userAgent = navigator.userAgent.toLowerCase();
-        if (userAgent.match(/android/i)) {
-          if (
-            userAgent.match(/kakaotalk|naver|instagram|fb_iab|fbav|line|daum/i)
-          ) {
-            var targetUrl = location.href.replace(/^https?:\/\//i, '');
-            var chromeIntent =
-              'intent://' +
-              targetUrl +
-              '#Intent;scheme=https;package=com.android.chrome;end;';
-            location.href = chromeIntent;
-          }
-        }
-      })();
-    </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+KR:wght@700;900&display=swap"
-      rel="stylesheet"
-    />
-
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <!-- 1. 스플래시 화면 -->
-    <div id="splash-screen" onclick="showLobby()">
-      <div class="splash-title">진심을담은</div>
-      <div class="splash-main">진담중국어</div>
-      <div class="splash-blink">화면을 터치해주세요</div>
+<!-- 첫 화면 -->
+<main id="lobby">
+  <img class="deco lan l" src="img/lantern.webp" alt=""><img class="deco lan r" src="img/lantern.webp" alt="">
+  <h1><img src="img/logo.webp" alt="덩이 오목 五子棋" width="1120" height="600"></h1>
+  <div class="hero" aria-hidden="true">
+    <img class="h-d" src="img/deongi-normal.webp" alt=""><img class="h-t" src="img/table.webp" alt=""><img class="h-p" src="img/panda-normal.webp" alt="">
+  </div>
+  <section class="paper setup">
+    <div class="row seg" id="segMode" role="group" aria-label="누구와 둘까요">
+      <button type="button" data-v="panda">판다와 두기</button><button type="button" data-v="duo">둘이서 두기</button>
     </div>
-
-    <!-- 2. 로비 화면 -->
-    <div id="lobby-screen">
-      <div class="lobby-title">진담오목</div>
-
-      <select id="lesson-select" class="lesson-select">
-        <option value="1,2">1과 ~ 2과</option>
-        <option value="3,4">3과 ~ 4과</option>
-        <option value="5,6">5과 ~ 6과</option>
-        <option value="7,8">7과 ~ 8과</option>
-        <option value="9,10">9과 ~ 10과</option>
-        <option value="11,12">11과 ~ 12과</option>
-        <option value="13,14">13과 ~ 14과</option>
-        <option value="15,16">15과 ~ 16과</option>
-        <option value="17,18">17과 ~ 18과</option>
-        <option value="19,20">19과 ~ 20과</option>
-        <option value="21,22">21과 ~ 22과</option>
-        <option value="23,24">23과 ~ 24과</option>
-        <option value="25,26">25과 ~ 26과</option>
-        <option value="27,28">27과 ~ 28과</option>
-        <option value="29,30">29과 ~ 30과</option>
-      </select>
-
-      <button class="mode-btn peace" onclick="prepareGame()">
-        게임시작하기
-      </button>
+    <div class="row seg s" id="segLevel" role="group" aria-label="판다의 실력">
+      <button type="button" data-v="1">쉬움</button><button type="button" data-v="2">보통</button><button type="button" data-v="3">어려움</button>
     </div>
-
-    <!-- 3. 규칙 설명 모달 -->
-    <div id="rule-modal-overlay">
-      <div id="rule-modal-content">
-        <h2>📜 진담오목 규칙</h2>
-        <div class="rule-text">
-          <p>1. 바둑판을 터치하면 중국어 듣기 문제가 나옵니다.</p>
-          <p>2. 들려주는 질문에 알맞은 대답을 고르세요.</p>
-          <p>3. <strong>정답</strong>을 맞히면 내 돌이 놓입니다.</p>
-          <p>4. <strong>오답</strong>을 고르면 방어용 회색 돌이 놓입니다.</p>
-          <p>5. 내 돌 5개를 먼저 연결하면 승리합니다!</p>
-        </div>
-        <button
-          class="mode-btn peace"
-          style="width: 100%"
-          onclick="startGame()"
-        >
-          확인 및 게임 시작
-        </button>
-      </div>
+    <div class="row seg s" id="segSet" role="group" aria-label="무엇을 공부할까요">
+      <button type="button" data-v="h4">HSK 4급 짝꿍어휘</button><button type="button" data-v="dlg">회화 1–4과</button>
     </div>
+    <p class="lbl"><b id="pickL"></b><span id="learned"></span></p>
+    <div id="lessons" role="group" aria-label="공부할 범위"></div>
+    <p id="picked"></p>
+    <button type="button" class="btn big" id="start">시작하기</button>
+    <div class="links"><button type="button" class="txt" data-act="voice" hidden>목소리</button><button type="button" class="txt" data-act="rules">놀이 방법</button><button type="button" class="txt" data-act="music">배경음악 <b class="onoff"></b></button></div>
+  </section>
+  <p class="copy">진담중국어 · © 2026 JINDAM LANGUAGE LAB</p>
+</main>
 
-    <!-- 4. 게임 화면 -->
-    <div id="game-screen">
-      <div id="status">흑(Black) 차례입니다</div>
-      <div id="mode-indicator"></div>
+<!-- 게임 화면 -->
+<main id="game" hidden>
+  <header class="bar">
+    <button type="button" class="ic" data-act="home" aria-label="처음으로"><svg><use href="#i-home"/></svg></button>
+    <span id="range"></span>
+    <button type="button" class="ic" data-act="music" aria-label="배경음악 켜고 끄기"><svg><use href="#i-note"/></svg></button>
+    <button type="button" class="ic" data-act="rules" aria-label="놀이 방법"><svg><use href="#i-q"/></svg></button>
+  </header>
+  <div class="players">
+    <div class="pl" id="pB"><img class="face" alt=""><div class="nm"><b></b><img src="img/b.webp" alt="검은 돌"></div></div>
+    <div id="say" class="bubble" aria-live="polite"><b lang="zh-CN"></b><span></span></div>
+    <div class="pl" id="pW"><img class="face" alt=""><div class="nm"><b></b><img src="img/w.webp" alt="흰 돌"></div></div>
+  </div>
+  <div id="board" role="grid" aria-label="바둑판, 가로세로 11줄"></div>
+  <footer class="ctl">
+    <button type="button" class="btn sub" id="undo">무르기 <b>2</b></button>
+    <button type="button" class="btn sub" id="again">새 판</button>
+  </footer>
+</main>
 
-      <!-- 컨트롤 패널 -->
-      <div class="game-controls">
-        <button class="game-btn" onclick="returnToLobbyFromGame()">
-          🏠 로비로
-        </button>
-        <button class="game-btn" id="undo-btn" onclick="undoMove()">
-          ↩️ 무르기(2)
-        </button>
-        <button class="game-btn" onclick="restartGame()">🔄 다시하기</button>
-      </div>
+<!-- 종이 창 (문제, 방법, 결과) -->
+<div id="veil" hidden><section class="paper sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></section></div>
 
-      <div id="board-container">
-        <div id="board"></div>
-
-        <div id="board-toast">
-          <div id="toast-cn" class="toast-cn"></div>
-          <div id="toast-kr" class="toast-kr"></div>
-          <div id="toast-answer" class="toast-answer"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. 퀴즈 모달 -->
-    <div id="quiz-modal-overlay">
-      <div id="quiz-modal-content">
-        <div id="modal-title"></div>
-
-        <div class="question-container">
-          <div id="modal-question-cn"></div>
-          <div id="modal-question-kr" style="display: none"></div>
-        </div>
-
-        <div class="controls-container">
-          <button class="action-btn" onclick="replayQuestionTTS()">
-            🔊 질문 다시 듣기
-          </button>
-          <button class="action-btn" onclick="toggleTranslation()">
-            👀 해석 보기
-          </button>
-        </div>
-
-        <div id="choices-container"></div>
-      </div>
-    </div>
-
-    <!-- 6. 게임 종료 복습 모달 -->
-    <div id="review-modal-overlay">
-      <div id="review-modal-content">
-        <h2>📜 복습 및 오답 노트</h2>
-        <div id="review-list"></div>
-        <button
-          class="mode-btn peace"
-          style="margin-top: 20px; width: 100%"
-          onclick="returnToLobby()"
-        >
-          로비로 돌아가기
-        </button>
-      </div>
-    </div>
-
-    <!-- 7. 모바일 터치 오류 방지용 커스텀 시스템 팝업창 -->
-    <div id="sys-modal-overlay">
-      <div id="sys-modal-content">
-        <h3
-          id="sys-modal-msg"
-          style="color: #333; margin-top: 0; font-size: 18px; line-height: 1.4"
-        ></h3>
-        <div style="display: flex; gap: 10px; margin-top: 20px">
-          <button
-            class="mode-btn peace"
-            id="sys-btn-confirm"
-            style="margin: 0; flex: 1; font-size: 16px"
-            onclick="onSysConfirmClick()"
-          >
-            확인
-          </button>
-          <button
-            class="mode-btn"
-            id="sys-btn-cancel"
-            style="
-              margin: 0;
-              flex: 1;
-              font-size: 16px;
-              background-color: #888;
-              box-shadow: none;
-            "
-            onclick="onSysCancelClick()"
-          >
-            취소
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <script src="data.js"></script>
-    <script src="script.js"></script>
-  </body>
+<script src="hsk4.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="study.js?v=3"></script>
+<script src="script.js?v=3"></script>
+</body>
 </html>
