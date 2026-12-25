@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>덩이 오목 · 五子棋</title>
-<meta name="claude:search" content="색연필로 그린 중국 산수 풍경에서 두는 중국어 학습 오목 게임입니다. HSK 4급 짝꿍어휘 구간을 고르고, 문제를 맞히면 돌이 놓입니다. 틀리면 씨앗이 심기고 다시 맞히면 돌로 자랍니다. 판다와 두거나 둘이서 둘 수 있는 omok, gomoku, 五子棋 게임입니다.">
+<meta name="claude:search" content="색연필로 그린 중국 산수 풍경에서 두는 중국어 학습 오목 게임입니다. HSK 4급 짝꿍어휘를 과별로 고르고, 문제를 맞히면 돌이 놓입니다. 틀리면 씨앗이 심기고 다시 맞히면 돌로 자랍니다. 판다와 두거나 둘이서 둘 수 있는 omok, gomoku, 五子棋 게임입니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
 <meta name="theme-color" content="#7fc0e0">
@@ -18,7 +18,7 @@ location.href='intent://'+location.href.replace(/^https?:\/\//i,'')+'#Intent;sch
 <!-- 진담 공용 중국어 음성. 준비된 소리가 없으면 기기의 중국어 목소리로 읽음 -->
 <script async src="https://jindam1799.github.io/JINDAM_CHINESE_JINAH/voice/jindam-voice.js"></script>
 <link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -43,13 +43,8 @@ location.href='intent://'+location.href.replace(/^https?:\/\//i,'')+'#Intent;sch
     <div class="row seg s" id="segLevel" role="group" aria-label="판다의 실력">
       <button type="button" data-v="1">쉬움</button><button type="button" data-v="2">보통</button><button type="button" data-v="3">어려움</button>
     </div>
-    <div class="row seg s" id="segSet" role="group" aria-label="무엇을 공부할까요">
-      <button type="button" data-v="h4">HSK 4급 짝꿍어휘</button><button type="button" data-v="dlg">회화 1–4과</button>
-    </div>
-    <p class="lbl"><b id="pickL"></b><span id="learned"></span></p>
-    <div id="lessons" role="group" aria-label="공부할 범위"></div>
-    <p id="picked"></p>
-    <button type="button" class="btn big" id="start">시작하기</button>
+    <button type="button" class="btn big" id="start">과 고르기</button>
+    <p class="lbl"><span id="learned"></span></p>
     <div class="links"><button type="button" class="txt" data-act="voice" hidden>목소리</button><button type="button" class="txt" data-act="rules">놀이 방법</button><button type="button" class="txt" data-act="music">배경음악 <b class="onoff"></b></button></div>
   </section>
   <p class="copy">진담중국어 · © 2026 JINDAM LANGUAGE LAB</p>
@@ -78,9 +73,7 @@ location.href='intent://'+location.href.replace(/^https?:\/\//i,'')+'#Intent;sch
 <!-- 종이 창 (문제, 방법, 결과) -->
 <div id="veil" hidden><section class="paper sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></section></div>
 
-<script src="hsk4.js?v=3"></script>
-<script src="data.js?v=3"></script>
-<script src="study.js?v=3"></script>
-<script src="script.js?v=3"></script>
+<script src="hsk4.js?v=4"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

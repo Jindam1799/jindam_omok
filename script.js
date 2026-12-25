@@ -1,5 +1,5 @@
 /* 덩이 오목 · 놀이 규칙과 화면
-   HSK 4급 짝꿍어휘: hsk4.js  /  회화: data.js + 병음·덩어리 study.js  /  그림: img  /  기록: localStorage 'deongi-omok-v1' */
+   HSK 4급 짝꿍어휘: hsk4.js  /  그림: img  /  기록: localStorage 'deongi-omok-v1' */
 {
 const N = 11, GRID0 = 110 / 12, STEP = 98 / 12;          // 바둑판 그림(1200)에서 첫 줄 위치와 간격(%)
 const UNDO = 2;                                          // 한 판에 무를 수 있는 횟수
@@ -20,9 +20,8 @@ const ansPy = t => { const c = chunksOf(t); return c ? c.map(x => x[1] + (/，$/
 
 /* ---------- 문제 ----------
    회화:  cnA 질문 → cnB 대답      짝꿍:  zh 짝꿍어휘 · py · ko 뜻 · w 단어 · c 덩어리 */
-const ALL = [...new Map(allQuizData.map(q => [key(q), q])).values()];       // 회화: 같은 문제는 한 번만
-const LESSONS = [...new Set(ALL.map(q => q.lesson))].sort((a, b) => a - b);
-const SEC = 50, H4 = HSK4.flatMap(([no, w, wpy, wko, ps]) => ps.map(([c, py, ko], i) => ({ id: `h4-${no}-${i + 1}`, sec: Math.ceil(no / SEC), no, w, wpy, wko, c: c.split('/'), zh: c.replace(/\//g, ''), py, ko })));
+const SEC = 20,                                          // 한 과에 단어 20개
+  H4 = HSK4.flatMap(([no, w, wpy, wko, ps]) => ps.map(([c, py, ko], i) => ({ id: `h4-${no}-${i + 1}`, sec: Math.ceil(no / SEC), no, w, wpy, wko, c: c.split('/'), zh: c.replace(/\//g, ''), py, ko })));
 const SECS = [...new Set(H4.map(q => q.sec))], byNo = new Map(); H4.forEach(q => byNo.set(q.no, [...(byNo.get(q.no) || []), q]));
 const isPair = q => !!q.id, zhOf = q => q.zh || q.cnB, koOf = q => q.ko || q.krB;
 const pieces = q => isPair(q) ? q.c : (chunksOf(q.cnB) || []).map(x => x[0]);
@@ -31,10 +30,11 @@ const stems = t => new Set((t.match(/[가-힣]{2,}/g) || []).map(x => x.slice(0,
 const near = (a, b) => { const A = stems(a); return [...stems(b)].some(x => A.has(x)); };          // 뜻이 비슷하면 함께 내지 않음
 
 /* ---------- 기록 ---------- */
-let st = { set: 'h4', secs: [1], mode: 'panda', level: 1, lessons: [LESSONS[0]], music: true, seen: false, learned: {}, weak: {}, win: 0 };
+let st = { les: null, mode: 'panda', level: 1, music: true, seen: false, learned: {}, weak: {}, win: 0 };
 try { st = { ...st, ...JSON.parse(localStorage.getItem('deongi-omok-v1') || '{}') }; } catch (e) {}
-st.lessons = st.lessons.filter(l => LESSONS.includes(l)); if (!st.lessons.length) st.lessons = [LESSONS[0]];
-st.secs = st.secs.filter(x => SECS.includes(x)); if (!st.secs.length) st.secs = [1];
+if (!Array.isArray(st.les)) st.les = (st.secs || [1]).slice(0, 1).map(n => Math.ceil(((n - 1) * 50 + 1) / SEC));   // 예전 구간(50개씩) → 과(20개씩)
+st.les = st.les.filter(x => SECS.includes(x)); if (!st.les.length) st.les = [1];
+delete st.secs; delete st.set; delete st.lessons;
 const save = () => { try { localStorage.setItem('deongi-omok-v1', JSON.stringify(st)); } catch (e) {} };
 
 /* ---------- 소리 ---------- */
@@ -99,29 +99,32 @@ function rules(then) {
 }
 
 /* ---------- 첫 화면 ---------- */
+const done = l => l.filter(q => st.learned[key(q)]).length;
 function drawLobby() {
   $$('#segMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.mode));
   $$('#segLevel button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.level)); $('#segLevel').hidden = st.mode !== 'panda';
-  $$('#segSet button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.set));
-  const h4 = st.set === 'h4', box = $('#lessons'), done = l => l.filter(q => st.learned[key(q)]).length; box.className = h4 ? 'secs' : '';
-  if (h4) {
-    box.innerHTML = SECS.map(n => { const l = H4.filter(q => q.sec === n); return `<button type="button" data-l="${n}" aria-pressed="${st.secs.includes(n)}" aria-label="구간 ${n}, 단어 ${(n - 1) * SEC + 1}부터 ${n * SEC}"><i style="width:${done(l) / l.length * 100}%"></i>${n}</button>`; }).join('');
-    const n = st.secs[0]; $('#picked').textContent = st.secs.length > 1 ? `구간 ${st.secs.join(', ')} · 단어 ${st.secs.length * SEC}개` : `구간 ${n} · 단어 ${(n - 1) * SEC + 1}–${n * SEC} · 책 ${n * 10}–${n * 10 + 9}쪽`;
-    $('#learned').textContent = `익힌 짝꿍 ${done(H4)} / ${H4.length}`;
-  } else {
-    box.innerHTML = LESSONS.map(l => `<button type="button" data-l="${l}" aria-pressed="${st.lessons.includes(l)}">${l}과<small>${esc(typeof LESSON_TITLES !== 'undefined' && LESSON_TITLES[l] || '')}</small></button>`).join('');
-    $('#picked').textContent = ''; $('#learned').textContent = `익힌 말 ${done(ALL)} / ${ALL.length}`;
-  }
-  $('#pickL').textContent = h4 ? '공부할 구간을 골라요' : '공부할 과를 골라요'; drawMusic();
+  $('#learned').textContent = `익힌 짝꿍 ${done(H4)} / ${H4.length}`; drawMusic();
 }
-$('#segSet').onclick = e => { const b = e.target.closest('button'); if (b) { st.set = b.dataset.v; save(); drawLobby(); } };
 $('#segMode').onclick = e => { const b = e.target.closest('button'); if (b) { st.mode = b.dataset.v; save(); drawLobby(); } };
 $('#segLevel').onclick = e => { const b = e.target.closest('button'); if (b) { st.level = +b.dataset.v; save(); drawLobby(); } };
-$('#lessons').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const l = +b.dataset.l, k = st.set === 'h4' ? 'secs' : 'lessons';
-  if (st[k].includes(l)) { if (st[k].length > 1) st[k] = st[k].filter(x => x !== l); } else st[k] = [...st[k], l].sort((a, c) => a - c);
-  save(); const y = $('#lessons').scrollTop; drawLobby(); $('#lessons').scrollTop = y;
-};
+/* ---------- 과 고르는 창: 50과가 한눈에 ---------- */
+const lesText = l => { const out = []; l.forEach(n => { const r = out[out.length - 1]; r && n === r[1] + 1 ? r[1] = n : out.push([n, n]); }); return out.map(([a, b]) => a === b ? `${a}과` : `${a}${b - a > 1 ? '~' : '·'}${b}과`).join(', '); };
+function pickLessons(go) {
+  let L = [...st.les];
+  const on = () => {
+    $$('#lessons button').forEach(b => b.setAttribute('aria-pressed', L.includes(+b.dataset.l)));
+    const n = L[0], a = (n - 1) * SEC; $('#picked').textContent = !L.length ? '공부할 과를 눌러 주세요' : L.length > 1 ? `${L.length}개 과를 골랐어요 · 단어 ${L.length * SEC}개` : `${n}과 · 단어 ${a + 1}–${a + SEC} · 책 ${10 + a / 5}–${13 + a / 5}쪽`;
+    $('#go').disabled = !L.length; $('#clear').disabled = !L.length;
+  };
+  open(`<h2>몇 과를 공부할까요?</h2><p class="tip" id="picked"></p>
+    <div id="lessons" role="group" aria-label="공부할 과">${SECS.map(n => { const l = H4.filter(q => q.sec === n), d = done(l); return `<button type="button" data-do="l" data-l="${n}" aria-label="${n}과, 익힌 짝꿍 ${d} / ${l.length}"><i style="width:${d / l.length * 100}%"></i>${n}</button>`; }).join('')}</div>
+    <button type="button" class="btn big" id="go" data-do="go">시작하기</button>
+    <div class="links"><button type="button" class="txt" data-do="back">뒤로</button><button type="button" class="txt" id="clear" data-do="clear">고른 과 지우기</button></div>`, (d, b) => {
+    if (d === 'back') return close(); if (d === 'clear') { L = []; return on(); }
+    if (d === 'l') { const n = +b.dataset.l; L = L.includes(n) ? L.filter(x => x !== n) : [...L, n].sort((x, y) => x - y); return on(); }
+    st.les = L; save(); close(); go();
+  }); on();
+}
 function show(game) { $('#lobby').hidden = game; $('#game').hidden = !game; document.body.classList.toggle('play', game); music(game ? 'main' : 'lobby'); if (!game) drawLobby(); }
 
 /* ---------- 한 판 ---------- */
@@ -131,8 +134,8 @@ const inb = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
 const DIR = [[0, 1], [1, 0], [1, 1], [1, -1]];
 function newGame() {
   gameNo++; G = { turn: 'b', bd: Array.from({ length: N }, () => Array(N).fill(null)), hist: [], undo: UNDO, deck: [], cur: null, over: false, busy: false, last: null, log: [], grown: 0 };
-  G.pool = st.set === 'h4' ? H4.filter(q => st.secs.includes(q.sec)) : ALL.filter(q => st.lessons.includes(q.lesson)); fill(); ready(G.deck.slice(0, 5));
-  $('#range').textContent = st.set === 'h4' ? 'HSK 4급 · 구간 ' + st.secs.join(', ') : st.lessons.map(l => l + '과').join(' · ');
+  G.pool = H4.filter(q => st.les.includes(q.sec)); fill(); ready(G.deck.slice(0, 5));
+  $('#range').textContent = 'HSK 4급 · ' + lesText(st.les);
   const b = $('#board'); b.innerHTML = '';
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const x = document.createElement('button'); x.type = 'button'; x.dataset.r = r; x.dataset.c = c; x.style.left = GRID0 + c * STEP + '%'; x.style.top = GRID0 + r * STEP + '%'; b.append(x); }
   $('#pB b').textContent = '덩이'; $('#pW b').textContent = st.mode === 'panda' ? '곤곤' : '판다';
@@ -211,15 +214,11 @@ function panda() {
 }
 
 /* ---------- 문제 창 ---------- */
-function options(q) {                                     // 회화의 보기 3개
-  const no = new Set([q.cnB, ...(typeof ALSO_OK !== 'undefined' && ALSO_OK[q.cnA] || [])]), f = l => l.filter(x => x.cnA !== q.cnA && !no.has(x.cnB));
-  const out = []; for (const x of [...shuffle(f(ALL.filter(x => st.lessons.includes(x.lesson)))), ...shuffle(f(ALL))]) if (!out.includes(x.cnB)) { out.push(x.cnB); if (out.length === 2) break; }
-  return shuffle([q.cnB, ...out]);
-}
-function pairOptions(q) {                                 // 짝꿍의 보기 3개: 같은 단어의 다른 짝꿍 하나 + 같은 구간의 다른 단어
+function pairOptions(q) {                                 // 짝꿍의 보기 3개: 같은 단어의 다른 짝꿍 하나 + 같은 과의 다른 단어 (모자라면 다른 과에서)
   const L = [q], same = shuffle(byNo.get(q.no).filter(x => x.zh !== q.zh && x.ko !== q.ko))[0]; if (same) L.push(same);
   const ok = x => L.every(y => x.zh !== y.zh && x.ko !== y.ko && !near(x.ko + ' ' + x.wko, y.ko + ' ' + y.wko)), far = x => Math.abs(x.zh.length - q.zh.length);
-  for (const x of shuffle(H4.filter(x => x.sec === q.sec && x.no !== q.no)).sort((a, b) => far(a) - far(b))) { if (L.length === 3) break; if (ok(x)) L.push(x); }
+  const by = f => shuffle(H4.filter(x => x.no !== q.no && f(x))).sort((a, b) => far(a) - far(b));
+  for (const x of [...by(x => x.sec === q.sec), ...by(x => x.sec !== q.sec)]) { if (L.length === 3) break; if (ok(x)) L.push(x); }
   return shuffle(L);
 }
 function decoys(q) {                                      // 짝꿍 승부수에 섞는 덩어리
@@ -257,7 +256,7 @@ function quiz(q, o, done) {
   };
 
   if (!build) {
-    const L = P ? pairOptions(q) : options(q), txt = x => !P ? `<span lang="zh-CN">${esc(x)}</span>` : listen ? `<span class="ko">${esc(x.ko)}</span>` : `<span lang="zh-CN">${esc(x.zh)}</span><small class="py">${esc(x.py)}</small>`;
+    const L = pairOptions(q), txt = x => !P ? `<span lang="zh-CN">${esc(x)}</span>` : listen ? `<span class="ko">${esc(x.ko)}</span>` : `<span lang="zh-CN">${esc(x.zh)}</span><small class="py">${esc(x.py)}</small>`;
     const spk = x => P && listen ? '' : spkBtn(P ? x.zh : x).replace('data-say', 'data-v="b" data-say');
     open(`<h2>${o.title || (!P ? '듣고 알맞은 대답을 골라요' : listen ? '듣고 알맞은 뜻을 골라요' : '뜻에 맞는 짝꿍어휘를 골라요')}</h2>${askHTML}${tools}${L.map((x, i) => `<div class="ch">${spk(x)}<button type="button" class="pk" data-do="p${i}">${txt(x)}</button></div>`).join('')}${back}`, d => { if (!common(d) && d[0] === 'p') { const x = L[+d.slice(1)]; end(P ? x.id === q.id : x === q.cnB); } });
   } else {
@@ -310,7 +309,7 @@ function grow(list, end) {                                // 틀린 말은 맞�
 }
 
 /* ---------- 단추 ---------- */
-$('#start').onclick = () => { wake(); const go = () => { show(true); newGame(); }; st.seen ? go() : rules(go); };
+$('#start').onclick = () => { wake(); pickLessons(() => { const go = () => { show(true); newGame(); }; st.seen ? go() : rules(go); }); };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'rules') rules(); if (a === 'music') { st.music = !st.music; save(); drawMusic(); music(bgmName || 'lobby'); }
